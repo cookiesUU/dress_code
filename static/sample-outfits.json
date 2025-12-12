@@ -1,0 +1,204 @@
+{
+  "outfits": [
+    {
+      "id": 1,
+      "name": "商务正装",
+      "category": "正装",
+      "price": 1299,
+      "image": "/static/outfit1.jpg",
+      "description": "经典黑色西装套装，适合商务场合",
+      "tags": ["正装", "商务", "西装"],
+      "inStock": true
+    },
+    {
+      "id": 2,
+      "name": "休闲衬衫",
+      "category": "休闲",
+      "price": 399,
+      "image": "/static/outfit2.jpg",
+      "description": "舒适透气的纯棉衬衫，休闲百搭",
+      "tags": ["休闲", "衬衫", "棉质"],
+      "inStock": true
+    },
+    {
+      "id": 3,
+      "name": "运动套装",
+      "category": "运动",
+      "price": 599,
+      "image": "/static/outfit3.jpg",
+      "description": "专业运动套装，吸汗透气",
+      "tags": ["运动", "健身", "套装"],
+      "inStock": true
+    },
+    {
+      "id": 4,
+      "name": "时尚T恤",
+      "category": "休闲",
+      "price": 199,
+      "image": "/static/outfit4.jpg",
+      "description": "潮流印花T恤，年轻活力",
+      "tags": ["T恤", "潮流", "印花"],
+      "inStock": true
+    },
+    {
+      "id": 5,
+      "name": "针织毛衣",
+      "category": "秋冬",
+      "price": 699,
+      "image": "/static/outfit5.jpg",
+      "description": "温暖舒适的针织毛衣",
+      "tags": ["毛衣", "针织", "秋冬"],
+      "inStock": true
+    },
+    {
+      "id": 6,
+      "name": "牛仔外套",
+      "category": "外套",
+      "price": 899,
+      "image": "/static/outfit6.jpg",
+      "description": "经典牛仔外套，百搭单品",
+      "tags": ["外套", "牛仔", "经典"],
+      "inStock": false
+    },
+    {
+      "id": 7,
+      "name": "连衣裙",
+      "category": "女装",
+      "price": 799,
+      "image": "/static/outfit7.jpg",
+      "description": "优雅连衣裙，适合多种场合",
+      "tags": ["连衣裙", "女装", "优雅"],
+      "inStock": true
+    },
+    {
+      "id": 8,
+      "name": "风衣外套",
+      "category": "外套",
+      "price": 1599,
+      "image": "/static/outfit8.jpg",
+      "description": "经典款风衣，气质出众",
+      "tags": ["风衣", "外套", "经典"],
+      "inStock": true
+    },
+    {
+      "id": 9,
+      "name": "休闲裤",
+      "category": "裤装",
+      "price": 499,
+      "image": "/static/outfit9.jpg",
+      "description": "舒适休闲裤，日常百搭",
+      "tags": ["休闲", "裤子", "舒适"],
+      "inStock": true
+    },
+    {
+      "id": 10,
+      "name": "运动鞋",
+      "category": "鞋履",
+      "price": 899,
+      "image": "/static/outfit10.jpg",
+      "description": "专业运动鞋，轻便透气",
+      "tags": ["运动", "鞋子", "透气"],
+      "inStock": true
+    },
+    {
+      "id": 11,
+      "name": "羽绒服",
+      "category": "冬装",
+      "price": 1899,
+      "image": "/static/outfit11.jpg",
+      "description": "保暖羽绒服，冬季必备",
+      "tags": ["羽绒服", "冬季", "保暖"],
+      "inStock": true
+    },
+    {
+      "id": 12,
+      "name": "职业套裙",
+      "category": "女装",
+      "price": 1099,
+      "image": "/static/outfit12.jpg",
+      "description": "职业套裙，优雅大方",
+      "tags": ["套裙", "职业", "女装"],
+      "inStock": true
+    },
+    {
+      "id": 13,
+      "name": "短裤",
+      "category": "夏装",
+      "price": 299,
+      "image": "/static/outfit13.jpg",
+      "description": "清爽短裤，夏日首选",
+      "tags": ["短裤", "夏季", "清爽"],
+      "inStock": true
+    },
+    {
+      "id": 14,
+      "name": "帽衫",
+      "category": "休闲",
+      "price": 599,
+      "image": "/static/outfit14.jpg",
+      "description": "舒适帽衫，街头风格",
+      "tags": ["帽衫", "休闲", "街头"],
+      "inStock": false
+    },
+    {
+      "id": 15,
+      "name": "正装衬衫",
+      "category": "正装",
+      "price": 499,
+      "image": "/static/outfit15.jpg",
+      "description": "商务正装衬衫，专业形象",
+      "tags": ["衬衫", "正装", "商务"],
+      "inStock": true
+    },
+    {
+      "id": 16,
+      "name": "夹克",
+      "category": "外套",
+      "price": 1199,
+      "image": "/static/outfit16.jpg",
+      "description": "时尚夹克，多功能设计",
+      "tags": ["夹克", "外套", "时尚"],
+      "inStock": true
+    },
+    {
+      "id": 17,
+      "name": "半身裙",
+      "category": "女装",
+      "price": 599,
+      "image": "/static/outfit17.jpg",
+      "description": "优雅半身裙，展现气质",
+      "tags": ["裙子", "女装", "优雅"],
+      "inStock": true
+    },
+    {
+      "id": 18,
+      "name": "皮鞋",
+      "category": "鞋履",
+      "price": 1299,
+      "image": "/static/outfit18.jpg",
+      "description": "真皮商务皮鞋，舒适耐穿",
+      "tags": ["皮鞋", "商务", "真皮"],
+      "inStock": true
+    },
+    {
+      "id": 19,
+      "name": "卫衣",
+      "category": "休闲",
+      "price": 499,
+      "image": "/static/outfit19.jpg",
+      "description": "潮流卫衣，休闲舒适",
+      "tags": ["卫衣", "休闲", "潮流"],
+      "inStock": true
+    },
+    {
+      "id": 20,
+      "name": "冲锋衣",
+      "category": "户外",
+      "price": 1799,
+      "image": "/static/outfit20.jpg",
+      "description": "专业冲锋衣，防风防水",
+      "tags": ["冲锋衣", "户外", "防水"],
+      "inStock": true
+    }
+  ]
+}

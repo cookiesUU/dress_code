@@ -1,12 +1,56 @@
 {
   "pages": [
-    "pages/index/index"
+    "pages/login/login",
+    "pages/home/home",
+    "pages/styleTest/styleTest",
+    "pages/tryon/tryon",
+    "pages/wardrobe/wardrobe",
+    "pages/upload/upload",
+    "pages/profile/profile",
+    "pages/settings/settings",
+    "pages/outfitDetail/outfitDetail",
+    "pages/wardrobeStats/wardrobeStats",
+    "pages/admin/admin",
+    "pages/test/test"
   ],
   "window": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "uni-app",
+    "navigationBarTitleText": "DressCode",
     "navigationBarBackgroundColor": "#F8F8F8",
     "backgroundColor": "#F8F8F8"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#7C3AED",
+    "borderStyle": "white",
+    "backgroundColor": "#ffffff",
+    "custom": false,
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "static/tabbar/home.png",
+        "selectedIconPath": "static/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/styleTest/styleTest",
+        "text": "风格测评",
+        "iconPath": "static/tabbar/wardrobe.png",
+        "selectedIconPath": "static/tabbar/wardrobe-active.png"
+      },
+      {
+        "pagePath": "pages/wardrobe/wardrobe",
+        "text": "试穿/衣橱",
+        "iconPath": "static/tabbar/tryon.png",
+        "selectedIconPath": "static/tabbar/tryon-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "static/tabbar/profile.png",
+        "selectedIconPath": "static/tabbar/profile-active.png"
+      }
+    ]
   },
   "usingComponents": {}
 }

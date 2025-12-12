@@ -1,0 +1,9 @@
+{
+  "name": "authLogin",
+  "version": "1.0.0",
+  "description": "DressCode小程序 - 微信登录云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}
