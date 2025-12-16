@@ -3,6 +3,15 @@
 		onLaunch: function() {
 			console.log('App Launch - DressCode小程序')
 			
+			// 初始化云开发环境
+			if (wx && wx.cloud) {
+				wx.cloud.init({
+					env: 'dresscode-prod-8gqnvljx8c294b92',
+					traceUser: true
+				})
+				console.log('云开发初始化完成，环境ID:', 'dresscode-prod-8gqnvljx8c294b92')
+			}
+			
 			// 启用Mock模式（开发测试用）
 			// 部署到生产环境时请改为 false
 			this.$api.setMockMode(true)

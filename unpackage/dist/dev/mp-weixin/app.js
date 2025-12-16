@@ -20,14 +20,21 @@ if (!Math) {
 const _sfc_main = {
   onLaunch: function() {
     common_vendor.index.__f__("log", "at App.vue:4", "App Launch - DressCode小程序");
+    if (common_vendor.wx$1 && common_vendor.wx$1.cloud) {
+      common_vendor.wx$1.cloud.init({
+        env: "dresscode-prod-8gqnvljx8c294b92",
+        traceUser: true
+      });
+      common_vendor.index.__f__("log", "at App.vue:12", "云开发初始化完成，环境ID:", "dresscode-prod-8gqnvljx8c294b92");
+    }
     this.$api.setMockMode(true);
     this.initApp();
   },
   onShow: function() {
-    common_vendor.index.__f__("log", "at App.vue:14", "App Show");
+    common_vendor.index.__f__("log", "at App.vue:23", "App Show");
   },
   onHide: function() {
-    common_vendor.index.__f__("log", "at App.vue:17", "App Hide");
+    common_vendor.index.__f__("log", "at App.vue:26", "App Hide");
   },
   methods: {
     initApp() {
@@ -36,9 +43,9 @@ const _sfc_main = {
         this.$store.dispatch("settings/restoreSettings");
         this.$store.dispatch("outfit/restoreFavorites");
         this.$store.dispatch("wardrobe/restoreWardrobe");
-        common_vendor.index.__f__("log", "at App.vue:35", "应用初始化完成");
+        common_vendor.index.__f__("log", "at App.vue:44", "应用初始化完成");
       } catch (e) {
-        common_vendor.index.__f__("error", "at App.vue:37", "初始化数据失败:", e);
+        common_vendor.index.__f__("error", "at App.vue:46", "初始化数据失败:", e);
       }
     }
   }

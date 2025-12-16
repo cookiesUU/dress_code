@@ -7065,9 +7065,9 @@ function isConsoleWritable() {
   return isWritable;
 }
 function initRuntimeSocketService() {
-  const hosts = "127.0.0.1,192.168.50.130";
+  const hosts = "127.0.0.1,10.18.134.25";
   const port = "8090";
-  const id = "mp-weixin_fomWaE";
+  const id = "mp-weixin_pfO1B_";
   const lazy = typeof swan !== "undefined";
   let restoreError = lazy ? () => {
   } : initOnError();
@@ -8111,20 +8111,20 @@ const tabBar = {
     {
       pagePath: "pages/styleTest/styleTest",
       text: "风格测评",
-      iconPath: "static/tabbar/wardrobe.png",
-      selectedIconPath: "static/tabbar/wardrobe-active.png"
+      iconPath: "static/tabbar/styleAppraisal.png",
+      selectedIconPath: "static/tabbar/styleAppraisal-active.png"
     },
     {
       pagePath: "pages/wardrobe/wardrobe",
       text: "试穿/衣橱",
-      iconPath: "static/tabbar/tryon.png",
-      selectedIconPath: "static/tabbar/tryon-active.png"
+      iconPath: "static/tabbar/clothespress.png",
+      selectedIconPath: "static/tabbar/clothespress-active.png"
     },
     {
       pagePath: "pages/profile/profile",
       text: "我的",
-      iconPath: "static/tabbar/profile.png",
-      selectedIconPath: "static/tabbar/profile-active.png"
+      iconPath: "static/tabbar/user.png",
+      selectedIconPath: "static/tabbar/user-active.png"
     }
   ]
 };
@@ -10995,4 +10995,5 @@ exports.resolveComponent = resolveComponent;
 exports.t = t$1;
 exports.tr = tr;
 exports.w = w$1;
+exports.wx$1 = wx$1;
 //# sourceMappingURL=../../.sourcemap/mp-weixin/common/vendor.js.map

@@ -1,115 +1,125 @@
 /**
  * 云函数：authLogin
- * 功能：微信登录认证
+ * 功能：微信小程序登录认证
+ * 
+ * 通过 wxContext 自动获取 openid，实现用户登录
+ * - 首次登录：创建用户记录
+ * - 已有用户：返回用户信息
  */
 
 const cloud = require('wx-server-sdk')
 
+// 初始化云开发环境
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV
 })
 
 const db = cloud.database()
-const _ = db.command
 
-// 微信登录
+/**
+ * 云函数入口
+ * @param {Object} event - 云函数调用参数
+ * @param {Object} context - 云函数上下文（包含 wxContext）
+ */
 exports.main = async (event, context) => {
-  const { code, nickname } = event
-  
   try {
-    // 1. 使用code换取openid
-    const { OPENID } = cloud.getWXContext()
+    // 1. 从云函数上下文获取 openid
+    const wxContext = cloud.getWXContext()
+    const openid = wxContext.OPENID
     
-    if (!OPENID) {
+    if (!openid) {
       return {
-        success: false,
-        message: '获取用户信息失败'
+        code: -1,
+        message: '获取用户身份失败，请确保在微信小程序环境中调用'
       }
     }
     
-    // 2. 查找或创建用户
-    const usersCollection = db.collection('users')
+    console.log('用户登录请求，openid:', openid)
     
-    // 查找用户
-    const { data: users } = await usersCollection
+    // 2. 查询 users 集合中是否存在该用户
+    const usersCollection = db.collection('users')
+    const { data: existingUsers } = await usersCollection
       .where({
-        openid: OPENID
+        openid: openid
       })
+      .limit(1)
       .get()
     
-    let user
+    let userId
+    let userInfo
+    let isNewUser = false
     
-    if (users && users.length > 0) {
-      // 用户已存在，更新最后登录时间
-      user = users[0]
+    // 3. 判断用户是否已存在
+    if (existingUsers && existingUsers.length > 0) {
+      // 用户已存在，直接返回
+      const user = existingUsers[0]
+      userId = user._id
+      userInfo = {
+        _id: user._id,
+        openid: user.openid,
+        nickname: user.nickname || '',
+        avatarUrl: user.avatarUrl || '',
+        gender: user.gender || null,
+        stylePreferences: user.stylePreferences || [],
+        createdAt: user.createdAt
+      }
       
-      await usersCollection.doc(user._id).update({
+      console.log('用户已存在，userId:', userId)
+      
+      // 可选：更新最后登录时间
+      await usersCollection.doc(userId).update({
         data: {
-          lastLoginAt: Date.now(),
-          ...(nickname && { nickname })  // 如果提供了昵称则更新
+          lastLoginAt: db.serverDate()
         }
       })
       
-      // 更新返回的用户信息
-      if (nickname) {
-        user.nickname = nickname
-      }
-      
     } else {
-      // 新用户，创建记录
+      // 用户不存在，创建新用户记录
+      isNewUser = true
+      
       const newUser = {
-        openid: OPENID,
-        nickname: nickname || '用户' + OPENID.slice(-6),
-        avatar: '/static/avatar-default.png',
-        gender: 'unisex',
-        stylePrefs: [],
-        bodyType: '',
-        skinTone: '',
-        bodyData: {},
-        star: '',
-        birthday: '',
-        city: '',
-        occupation: '',
-        budget: '',
-        mainScenes: [],
-        createdAt: Date.now(),
-        lastLoginAt: Date.now()
+        openid: openid,
+        nickname: '',
+        avatarUrl: '',
+        gender: null,
+        stylePreferences: [],
+        createdAt: db.serverDate(),
+        lastLoginAt: db.serverDate()
       }
       
-      const { _id } = await usersCollection.add({
+      const addResult = await usersCollection.add({
         data: newUser
       })
       
-      user = {
-        _id,
-        ...newUser
+      userId = addResult._id
+      userInfo = {
+        _id: userId,
+        ...newUser,
+        createdAt: Date.now(),  // 转为时间戳返回
+        lastLoginAt: Date.now()
       }
+      
+      console.log('新用户创建成功，userId:', userId)
     }
     
-    // 3. 返回用户信息
+    // 4. 返回统一格式的结果
     return {
-      success: true,
+      code: 0,
       data: {
-        id: user._id,
-        openid: user.openid,
-        nickname: user.nickname,
-        avatar: user.avatar,
-        gender: user.gender,
-        stylePrefs: user.stylePrefs || [],
-        bodyType: user.bodyType || '',
-        skinTone: user.skinTone || '',
-        zodiacColor: user.zodiacColor || '',
-        star: user.star || '',
-        city: user.city || ''
+        userId: userId,
+        openid: openid,
+        isNewUser: isNewUser,
+        userInfo: userInfo
       }
     }
     
   } catch (error) {
-    console.error('登录失败:', error)
+    console.error('authLogin 云函数执行失败:', error)
+    
     return {
-      success: false,
+      code: -1,
       message: error.message || '登录失败',
-      code: 'LOGIN_ERROR'
+      error: error.toString()
     }
   }
 }

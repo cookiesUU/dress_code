@@ -97,20 +97,20 @@
       {
         "pagePath": "pages/styleTest/styleTest",
         "text": "风格测评",
-        "iconPath": "static/tabbar/wardrobe.png",
-        "selectedIconPath": "static/tabbar/wardrobe-active.png"
+        "iconPath": "static/tabbar/styleAppraisal.png",
+        "selectedIconPath": "static/tabbar/styleAppraisal-active.png"
       },
       {
         "pagePath": "pages/wardrobe/wardrobe",
         "text": "试穿/衣橱",
-        "iconPath": "static/tabbar/tryon.png",
-        "selectedIconPath": "static/tabbar/tryon-active.png"
+        "iconPath": "static/tabbar/clothespress.png",
+        "selectedIconPath": "static/tabbar/clothespress-active.png"
       },
       {
         "pagePath": "pages/profile/profile",
         "text": "我的",
-        "iconPath": "static/tabbar/profile.png",
-        "selectedIconPath": "static/tabbar/profile-active.png"
+        "iconPath": "static/tabbar/user.png",
+        "selectedIconPath": "static/tabbar/user-active.png"
       }
     ]
   },
