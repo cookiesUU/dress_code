@@ -1,0 +1,10 @@
+{
+  "name": "get-weather",
+  "version": "1.0.0",
+  "description": "DressCode miniapp weather function",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest",
+    "axios": "^0.27.2"
+  }
+}

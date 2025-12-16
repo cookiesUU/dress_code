@@ -4,6 +4,8 @@
 		<WeatherCard
 			:city="weather.city"
 			:temperature="weather.temperature"
+			:tempMax="weather.tempMax"
+			:tempMin="weather.tempMin"
 			:weatherDesc="weather.desc"
 			:weatherIcon="weather.icon"
 			:windLevel="weather.windLevel"
@@ -87,6 +89,8 @@ export default {
 			weather: {
 				city: '北京',
 				temperature: 18,
+				tempMax: 23,
+				tempMin: 15,
 				desc: '晴',
 				icon: '☀️',
 				windLevel: 3,
@@ -147,37 +151,245 @@ export default {
 		
 		async getWeatherInfo() {
 			try {
-				// TODO: 调用天气API获取实际天气信息
-				// 这里使用模拟数据
-				this.weather = {
-					city: '北京',
-					temperature: 18,
-					desc: '晴',
-					icon: '☀️',
-					windLevel: 3,
-					humidity: 45,
-					airQuality: '优'
+				uni.showLoading({
+					title: '获取天气中...'
+				})
+				
+				// 1. 尝试获取用户位置
+				const location = await this.getLocation()
+				
+				// 2. 调用云函数获取天气
+				let requestData = {}
+				
+				// 如果是默认位置（北京），直接用城市名查询更可靠
+				if (location.latitude === 39.9042 && location.longitude === 116.4074) {
+					console.log('使用默认城市：北京')
+					requestData = { city: '北京' }
+				} else {
+					console.log('使用定位坐标查询')
+					requestData = {
+						latitude: location.latitude,
+						longitude: location.longitude
+					}
+				}
+				
+				const res = await wx.cloud.callFunction({
+					name: 'getWeather',
+					data: requestData
+				})
+				
+				uni.hideLoading()
+				
+				if (res.result.code === 0) {
+					const data = res.result.data
+					this.weather = {
+						city: data.city,
+						temperature: data.temperature,
+						tempMax: data.tempMax || data.temperature + 5,      // 今日最高温
+						tempMin: data.tempMin || data.temperature - 3,      // 今日最低温
+						desc: data.weather,
+						icon: this.getWeatherEmoji(data.weather),
+						windLevel: parseInt(data.windLevel) || 3,
+						humidity: parseInt(data.humidity) || 50,
+						airQuality: '优'
+					}
+					
+					// 3. 根据天气更新推荐
+					this.updateRecommendationByWeather(data)
+				} else {
+					console.error('获取天气失败:', res.result.message)
+					this.useDefaultWeather()
 				}
 			} catch (error) {
 				console.error('获取天气信息失败:', error)
+				uni.hideLoading()
+				this.useDefaultWeather()
 			}
+		},
+		
+		// 获取用户位置
+		getLocation() {
+			return new Promise((resolve, reject) => {
+				// 先检查权限
+				uni.getSetting({
+					success: (settingRes) => {
+						console.log('权限设置:', settingRes)
+						
+						// 如果已授权，直接获取位置
+						if (settingRes.authSetting['scope.userLocation']) {
+							this.doGetLocation(resolve)
+						} else {
+							// 未授权，请求授权
+							uni.authorize({
+								scope: 'scope.userLocation',
+								success: () => {
+									console.log('授权成功')
+									this.doGetLocation(resolve)
+								},
+								fail: () => {
+									console.log('授权失败')
+									// 授权失败，引导用户手动开启
+									uni.showModal({
+										title: '需要定位权限',
+										content: '为了获取当前城市天气，需要您授权位置信息。是否前往设置？',
+										success: (modalRes) => {
+											if (modalRes.confirm) {
+												uni.openSetting()
+											}
+										}
+									})
+									// 使用默认位置
+									resolve({
+										latitude: 39.9042,
+										longitude: 116.4074
+									})
+								}
+							})
+						}
+					},
+					fail: () => {
+						// 获取设置失败，直接尝试定位
+						this.doGetLocation(resolve)
+					}
+				})
+			})
+		},
+		
+		// 执行定位
+		doGetLocation(resolve) {
+			uni.getLocation({
+				type: 'gcj02',
+				success: (res) => {
+					console.log('定位成功:', res)
+					resolve({
+						latitude: res.latitude,
+						longitude: res.longitude
+					})
+				},
+				fail: (err) => {
+					console.error('定位失败:', err)
+					uni.showToast({
+						title: '定位失败，使用默认城市',
+						icon: 'none',
+						duration: 2000
+					})
+					// 定位失败，返回默认位置（北京）
+					resolve({
+						latitude: 39.9042,
+						longitude: 116.4074
+					})
+				}
+			})
+		},
+		
+		// 使用默认天气
+		useDefaultWeather() {
+			this.weather = {
+				city: '北京',
+				temperature: 18,
+				desc: '晴',
+				icon: '☀️',
+				windLevel: 3,
+				humidity: 45,
+				airQuality: '优'
+			}
+		},
+		
+		// 根据天气描述返回表情符号
+		getWeatherEmoji(weather) {
+			const weatherMap = {
+				'晴': '☀️',
+				'多云': '⛅',
+				'阴': '☁️',
+				'雨': '🌧️',
+				'小雨': '🌦️',
+				'中雨': '🌧️',
+				'大雨': '⛈️',
+				'雷阵雨': '⛈️',
+				'雪': '❄️',
+				'小雪': '🌨️',
+				'中雪': '❄️',
+				'大雪': '❄️',
+				'雾': '🌫️',
+				'霾': '😷'
+			}
+			
+			for (let key in weatherMap) {
+				if (weather.includes(key)) {
+					return weatherMap[key]
+				}
+			}
+			
+			return '☀️'
 		},
 		
 		async getDailyRecommendation() {
 			try {
-				// TODO: 根据天气、用户偏好、星座等生成推荐
 				const userStylePrefs = this.$store?.state?.user?.user?.stylePrefs || []
 				const zodiacColor = this.$store?.state?.user?.user?.zodiacColor || '天蓝色'
 				
+				// 如果已经有天气数据，根据天气生成推荐
+				const tags = this.getRecommendTagsByTemp(this.weather.temperature)
+				
 				this.dailyRec = {
-					tags: ['轻薄外套', 'T恤衫', '运动鞋'],
+					tags: tags,
 					style: userStylePrefs[0] || '休闲风',
 					luckyColor: zodiacColor,
-					tip: '早晚温差大，建议带件外套'
+					tip: this.getWeatherTip(this.weather.temperature, this.weather.desc)
 				}
 			} catch (error) {
 				console.error('获取每日推荐失败:', error)
 			}
+		},
+		
+		// 根据天气更新穿搭推荐
+		updateRecommendationByWeather(weatherData) {
+			const temp = weatherData.temperature
+			const weather = weatherData.weather
+			
+			// 更新推荐标签
+			this.dailyRec.tags = this.getRecommendTagsByTemp(temp)
+			
+			// 更新穿搭建议
+			this.dailyRec.tip = weatherData.suggestion || this.getWeatherTip(temp, weather)
+		},
+		
+		// 根据温度生成推荐标签
+		getRecommendTagsByTemp(temp) {
+			if (temp < 0) {
+				return ['羽绒服', '厚毛衣', '围巾', '保暖裤']
+			} else if (temp < 10) {
+				return ['大衣', '毛衣', '长裤', '靴子']
+			} else if (temp < 18) {
+				return ['风衣', '卫衣', '长裤', '运动鞋']
+			} else if (temp < 25) {
+				return ['T恤', '衬衫', '休闲裤', '小白鞋']
+			} else if (temp < 30) {
+				return ['短袖', '短裤', '连衣裙', '凉鞋']
+			} else {
+				return ['背心', '短裤', '凉鞋', '防晒衣']
+			}
+		},
+		
+		// 生成天气提示
+		getWeatherTip(temp, weather) {
+			let tip = ''
+			
+			if (temp < 10) {
+				tip = '天气寒冷，注意保暖'
+			} else if (temp > 28) {
+				tip = '天气炎热，注意防晒和补水'
+			} else {
+				tip = '温度适宜，适合出行'
+			}
+			
+			if (weather && weather.includes('雨')) {
+				tip += '，记得带伞'
+			} else if (weather && weather.includes('雪')) {
+				tip += '，路面湿滑注意安全'
+			}
+			
+			return tip
 		},
 		
 		async loadOutfits(reset = false) {
@@ -232,17 +444,116 @@ export default {
 		},
 		
 		showCityPicker() {
-			uni.showToast({
-				title: '城市选择功能开发中',
-				icon: 'none'
+			console.log('点击了切换城市')
+			
+			// 城市分组
+			const regions = [
+				'华北地区',
+				'华东地区', 
+				'华南地区',
+				'西南地区',
+				'其他热门'
+			]
+			
+			// 先选择地区
+			uni.showActionSheet({
+				itemList: regions,
+				success: (res) => {
+					this.showCityListByRegion(res.tapIndex)
+				}
 			})
+		},
+		
+		// 根据地区显示城市列表
+		showCityListByRegion(regionIndex) {
+			const cityGroups = [
+				['北京', '天津', '石家庄', '太原'],           // 华北
+				['上海', '南京', '杭州', '苏州', '济南'],    // 华东
+				['广州', '深圳', '厦门', '福州'],           // 华南
+				['成都', '重庆', '昆明', '贵阳'],           // 西南
+				['武汉', '西安', '郑州', '长沙', '沈阳']     // 其他
+			]
+			
+			const cities = cityGroups[regionIndex]
+			
+			uni.showActionSheet({
+				itemList: cities,
+				success: async (res) => {
+					const selectedCity = cities[res.tapIndex]
+					console.log('选择了城市:', selectedCity)
+					await this.getCityWeather(selectedCity)
+				}
+			})
+		},
+		
+		// 根据城市名获取天气
+		async getCityWeather(cityName) {
+			try {
+				console.log('开始获取城市天气:', cityName)
+				
+				uni.showLoading({
+					title: '获取天气中...'
+				})
+				
+				const res = await wx.cloud.callFunction({
+					name: 'getWeather',
+					data: {
+						city: cityName
+					}
+				})
+				
+				console.log('云函数返回:', res.result)
+				uni.hideLoading()
+				
+				if (res.result.code === 0) {
+					const data = res.result.data
+					console.log('天气数据:', data)
+					
+					this.weather = {
+						city: data.city,
+						temperature: data.temperature,
+						tempMax: data.tempMax || data.temperature + 5,
+						tempMin: data.tempMin || data.temperature - 3,
+						desc: data.weather,
+						icon: this.getWeatherEmoji(data.weather),
+						windLevel: parseInt(data.windLevel) || 3,
+						humidity: parseInt(data.humidity) || 50,
+						airQuality: '优'
+					}
+					
+					// 更新推荐
+					this.updateRecommendationByWeather(data)
+					
+					uni.showToast({
+						title: `已切换到${cityName}`,
+						icon: 'success'
+					})
+				} else {
+					console.error('获取天气失败:', res.result.message)
+					uni.showToast({
+						title: '获取天气失败',
+						icon: 'none'
+					})
+				}
+			} catch (error) {
+				console.error('获取城市天气失败:', error)
+				uni.hideLoading()
+				uni.showToast({
+					title: '获取天气失败',
+					icon: 'none'
+				})
+			}
 		},
 		
 		async refreshRecommendation() {
 			uni.showLoading({
 				title: '刷新中...'
 			})
+			
+			// 刷新天气和推荐
+			await this.getWeatherInfo()
 			await this.getDailyRecommendation()
+			
 			uni.hideLoading()
 			uni.showToast({
 				title: '已刷新',

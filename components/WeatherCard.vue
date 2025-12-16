@@ -2,12 +2,13 @@
 	<view class="weather-card">
 		<!-- 天气信息 -->
 		<view class="weather-info">
-			<view class="location">
+			<view class="location" @click="changeCity">
 				<text class="icon">📍</text>
 				<text class="city">{{ city }}</text>
+				<text class="switch-icon">▼</text>
 			</view>
 			<view class="actions">
-				<view class="action-btn" @click="changeCity">
+				<view class="action-btn">
 					<text class="icon">✈️</text>
 				</view>
 				<view class="action-btn" @click="refresh">
@@ -22,6 +23,7 @@
 				<text class="weather-icon">{{ weatherIcon }}</text>
 			</view>
 			<text class="weather-desc">{{ weatherDesc }}</text>
+			<text class="temp-range">{{ tempMin }}° ~ {{ tempMax }}°</text>
 		</view>
 		
 		<view class="weather-details">
@@ -78,6 +80,14 @@ export default {
 		temperature: {
 			type: Number,
 			default: 18
+		},
+		tempMax: {
+			type: Number,
+			default: 23
+		},
+		tempMin: {
+			type: Number,
+			default: 15
 		},
 		weatherDesc: {
 			type: String,
@@ -147,9 +157,29 @@ export default {
 		align-items: center;
 		gap: 10rpx;
 		font-size: 28rpx;
+		padding: 8rpx 16rpx;
+		border-radius: 30rpx;
+		background: rgba(255, 255, 255, 0.15);
+		cursor: pointer;
+		transition: all 0.3s;
+		
+		&:active {
+			background: rgba(255, 255, 255, 0.25);
+			transform: scale(0.98);
+		}
 		
 		.icon {
 			font-size: 32rpx;
+		}
+		
+		.city {
+			font-weight: 500;
+		}
+		
+		.switch-icon {
+			font-size: 20rpx;
+			margin-left: 4rpx;
+			opacity: 0.8;
 		}
 	}
 	
@@ -165,6 +195,13 @@ export default {
 			justify-content: center;
 			background: rgba(255, 255, 255, 0.2);
 			border-radius: 50%;
+			cursor: pointer;
+			transition: all 0.3s;
+			
+			&:active {
+				background: rgba(255, 255, 255, 0.3);
+				transform: scale(0.95);
+			}
 			
 			.icon {
 				font-size: 32rpx;
@@ -197,6 +234,15 @@ export default {
 	.weather-desc {
 		font-size: 32rpx;
 		opacity: 0.9;
+		margin-bottom: 8rpx;
+	}
+	
+	.temp-range {
+		font-size: 32rpx;
+		font-weight: 500;
+		opacity: 0.9;
+		color: rgba(255, 255, 255, 0.95);
+		margin-top: 4rpx;
 	}
 }
 
